@@ -359,7 +359,8 @@ function Invite() {
           </p>
           <br />
           <br />
-          <Label className="text-base sm:text-lg"> Com a benção de Deus e de seus pais </Label>
+          <Label className="text-[1.2rem] tracking-[0.20rem] sm:text-[1rem]"> 
+          Com a benção de Deus e de seus pais </Label>
         </Reveal>
 
       <Reveal delay={650} className="relative mt-6 flex w-full max-w-md justify-between gap-6 px-6 text-center">
@@ -433,7 +434,7 @@ function Invite() {
         </Reveal>
 
         <Reveal delay={200} className="mt-24">
-          <Label className="text-[1.7rem] sm:text-base">Faltam</Label>
+          <Label className="text-[1.4rem] sm:text-base">Faltam</Label>
           <div className="mx-auto mt-8 max-w-md">
             <Countdown />
           </div>
@@ -463,7 +464,7 @@ function Invite() {
           style={{ transform: `rotate(180deg) translateY(${offset * 0.02}px)` }}
         />
         <Reveal className="relative mx-auto max-w-xl">
-          <h2 className="text-[1.5rem] tracking-[0.4em] text-steel uppercase sm:text-[1.5rem]">
+          <h2 className="text-[1.2rem] tracking-[0.4em] text-steel uppercase sm:text-[1.5rem]">
             Um dia para celebrar o amor
           </h2>
           <Rule className="my-10" />
@@ -498,7 +499,7 @@ function Invite() {
       {/* PRESENTES */}
       <section className="bg-mist/40 px-6 py-28 sm:py-36">
         <Reveal className="mx-auto max-w-xl text-center">
-          <h2 className="text-[1.3rem] tracking-[0.4em] text-steel uppercase sm:text-[1.3rem]">
+          <h2 className="text-[1.1rem] tracking-[0.4em] text-steel uppercase sm:text-[1.3rem]">
             Um presente para nossa nova história
           </h2>
           <Rule className="my-10" />
