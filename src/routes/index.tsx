@@ -12,7 +12,10 @@ import { cn } from "@/lib/utils";
 const weddingConfig = {
   bride: "Layanne",
   groom: "João Pedro",
-
+  parents: {
+    bride: ["Maykson Dougles de Oliveira", "Gleicinete Campos Correia"],
+    groom: ["Alfredo Taveira dos Santos", "Sandra Elidia da Cunha"],
+  },
   date: "2027-09-11",
   ceremonyTime: "18:00",
 
@@ -349,6 +352,31 @@ function Invite() {
 
         <Reveal className="relative" delay={100}>
           <Monogram className="w-[80px] sm:w-[90px]" />
+        </Reveal>
+        <Reveal delay={600} className="relative mt-8 px-4">
+          <p className="font-serif text-[1rem] leading-relaxed italic text-steel sm:text-[1.3rem]">
+            De mãos dadas, escolhemos o para sempre
+          </p>
+          <br />
+          <br />
+          <Label className="text-base sm:text-lg"> Com a benção de Deus e de seus pais </Label>
+        </Reveal>
+
+      <Reveal delay={650} className="relative mt-6 flex w-full max-w-md justify-between gap-6 px-6 text-center">
+          <div className="flex-1">
+            <p className="font-serif text-[0.8rem] leading-relaxed text-steel sm:text-[1rem]">
+              {weddingConfig.parents.bride[0]}
+              <br />
+              {weddingConfig.parents.bride[1]}
+            </p>
+          </div>
+          <div className="flex-1">
+            <p className="font-serif text-[0.8rem] leading-relaxed text-steel sm:text-[1rem]">
+              {weddingConfig.parents.groom[0]}
+              <br />
+              {weddingConfig.parents.groom[1]}
+            </p>
+          </div>
         </Reveal>
 
         <Reveal delay={500} className="relative mt-10">
