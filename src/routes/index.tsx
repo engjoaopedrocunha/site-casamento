@@ -33,14 +33,8 @@ const weddingConfig = {
   },
 
   gifts: {
-    havan: "[EDITAR LINK]",
-    magazineLuiza: "[EDITAR LINK]",
-  },
-
-  pix: {
-    receiverName: "[EDITAR]",
-    key: "[EDITAR]",
-    qrCode: "", // [ADICIONAR POSTERIORMENTE] — url da imagem do QR Code
+    havan: "https://noivos.casar.com/layanne-e-joao-2027-09-11",
+    magazineLuiza: "https://lista.havan.com.br/Convidado/ItensListaPresente/862364",
   },
 
   musicFile: "/musica.mp3",
@@ -511,10 +505,10 @@ function Invite() {
 
         <div className="mx-auto mt-20 grid max-w-5xl gap-8 md:grid-cols-3">
           {[
-            { label: "Lista de Presentes", title: "Havan", href: weddingConfig.gifts.havan },
+            { label: "Lista de Presentes", title: "Casar", href: weddingConfig.gifts.havan },
             {
               label: "Lista de Presentes",
-              title: "Magazine Luiza",
+              title: "Havan",
               href: weddingConfig.gifts.magazineLuiza,
             },
           ].map((card) => (
@@ -545,12 +539,6 @@ function Invite() {
               <p className="mt-5 max-w-[15rem] text-sm leading-relaxed text-steel">
                 Se preferir, você também pode nos presentear através do Pix.
               </p>
-              <button
-                onClick={() => setPixOpen(true)}
-                className="mt-12 inline-flex min-h-11 items-center justify-center border border-serenity px-8 text-[0.7rem] tracking-[0.3em] text-deep uppercase transition-all duration-500 hover:border-deep hover:bg-mist/60"
-              >
-                Ver Pix
-              </button>
             </article>
           </Reveal>
         </div>
