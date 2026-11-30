@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Gift, Music2, Pause, X } from "lucide-react";
+import { Gift, Music2, Pause } from "lucide-react";
 import churchAsset from "@/assets/church-watercolor.png";
 import sprigAsset from "@/assets/sprig.png";
 import monogramAsset from "@/assets/monogram.png";
@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 
 /* ------------------------------------------------------------------ */
 /*  CONFIGURAÇÃO EDITÁVEL                                              */
+/*  Tudo o que muda no convite fica aqui.                              */
 /* ------------------------------------------------------------------ */
 const weddingConfig = {
   bride: "Layanne",
@@ -16,42 +17,57 @@ const weddingConfig = {
     bride: ["Maykson Dougles de Oliveira", "Gleicinete Campos Correia"],
     groom: ["Alfredo Taveira dos Santos", "Sandra Elidia da Cunha"],
   },
-  date: "2027-09-11",
-  ceremonyTime: "18:00",
+
+  date: "2027-09-11", // AAAA-MM-DD
+  ceremonyTime: "18:30", // usado na data e na contagem regressiva
+  timezone: "-03:00", // Brasília: -03:00 · MT, MS, AM, RO, RR: -04:00
 
   church: {
     name: "Santuário Eucarístico Nossa Senhora do Bom Despacho",
-
+    time: "18:30", // horário mostrado no card da cerimônia
+    address: "", // opcional: se ficar vazio, a linha não aparece
     mapsLink: "https://maps.app.goo.gl/drDR9TGgPeAVv1bs7",
   },
 
   reception: {
     name: "Buffet Sônia Bittencourt",
-
-    time: "21:00",
+    address: "", // opcional: se ficar vazio, a linha não aparece
     mapsLink: "https://maps.app.goo.gl/KSg2is6D5jmmMUet8",
   },
 
-  gifts: {
-    havan: "https://noivos.casar.com/layanne-e-joao-2027-09-11",
-    magazineLuiza: "https://lista.havan.com.br/Convidado/ItensListaPresente/862364",
-  },
+  // Cada item vira um cartão. Para adicionar ou remover uma lista, edite aqui.
+  gifts: [
+    { title: "Casar", href: "https://noivos.casar.com/layanne-e-joao-2027-09-11" },
+    { title: "Havan", href: "https://lista.havan.com.br/Convidado/ItensListaPresente/862364" },
+  ],
 
   musicFile: "/musica.mp3",
 };
 
-const TARGET = new Date("2027-09-11T18:00:00-03:00").getTime();
+/* ----------------------- valores derivados ------------------------ */
+
+/** "18:00" -> "18h" · "18:30" -> "18h30" */
+function formatTime(t: string) {
+  const [h = "0", m = "00"] = t.split(":");
+  return m === "00" ? `${Number(h)}h` : `${Number(h)}h${m}`;
+}
+
+const TARGET = new Date(
+  `${weddingConfig.date}T${weddingConfig.ceremonyTime}:00${weddingConfig.timezone}`,
+).getTime();
+
+// "2027-09-11" -> "11.09.2027"
+const dateLabel = weddingConfig.date.split("-").reverse().join(".");
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Layanne & João Pedro · 11.09.2027" },
+      { title: `Layanne & João Pedro · ${dateLabel}` },
       {
         name: "description",
-        content:
-          "Convite digital do casamento de Layanne e João Pedro. Sábado, 11 de setembro de 2027, às 18h, no Santuário Eucarístico Nossa Senhora do Bom Despacho.",
+        content: `Convite digital do casamento de Layanne e João Pedro. Sábado, 11 de setembro de 2027, às ${formatTime(weddingConfig.ceremonyTime)}, no ${weddingConfig.church.name}.`,
       },
-      { property: "og:title", content: "Layanne & João Pedro · 11.09.2027" },
+      { property: "og:title", content: `Layanne & João Pedro · ${dateLabel}` },
       {
         property: "og:description",
         content: "Com alegria, convidamos você para celebrar o nosso casamento.",
@@ -123,7 +139,10 @@ function Rule({ className = "" }: { className?: string }) {
 function Label({ children, className = "" }: { children: React.ReactNode; className?: string }) {
   return (
     <p
-      className={cn("font-serif text-[0.68rem] tracking-[0.42em] text-steel uppercase sm:text-xs", className)}
+      className={cn(
+        "font-serif text-[0.68rem] tracking-[0.42em] text-steel uppercase sm:text-xs",
+        className,
+      )}
     >
       {children}
     </p>
@@ -143,7 +162,10 @@ function MusicButton() {
       audio.pause();
       setPlaying(false);
     } else {
-      void audio.play().then(() => setPlaying(true)).catch(() => setPlaying(false));
+      void audio
+        .play()
+        .then(() => setPlaying(true))
+        .catch(() => setPlaying(false));
     }
   }, [playing]);
 
@@ -178,9 +200,7 @@ function Countdown() {
   const diff = TARGET - now;
 
   if (diff <= 0) {
-    return (
-      <p className="font-script text-4xl text-deep sm:text-5xl">O grande dia chegou.</p>
-    );
+    return <p className="font-script text-4xl text-deep sm:text-5xl">O grande dia chegou.</p>;
   }
 
   const s = Math.floor(diff / 1000);
@@ -216,8 +236,8 @@ function Place({
 }: {
   label: string;
   name: string;
-  time: string;
-  address: string;
+  time?: string;
+  address?: string;
   mapsLink: string;
 }) {
   return (
@@ -226,8 +246,12 @@ function Place({
       <h3 className="max-w-sm font-serif text-2xl leading-snug font-light text-deep sm:text-3xl">
         {name}
       </h3>
-      <p className="font-serif text-lg font-bold tracking-[0.3em] text-steel">{time}</p>
-      <p className="max-w-xs font-serif text-sm leading-relaxed text-steel">{address}</p>
+      {time ? (
+        <p className="font-serif text-lg font-bold tracking-[0.3em] text-steel">{time}</p>
+      ) : null}
+      {address ? (
+        <p className="max-w-xs font-serif text-sm leading-relaxed text-steel">{address}</p>
+      ) : null}
       <a
         href={mapsLink}
         target="_blank"
@@ -240,94 +264,9 @@ function Place({
   );
 }
 
-function PixModal({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const [mounted, setMounted] = useState(open);
-  const [shown, setShown] = useState(false);
-  const [copied, setCopied] = useState(false);
-
-  useEffect(() => {
-    if (open) {
-      setMounted(true);
-      const t = setTimeout(() => setShown(true), 20);
-      return () => clearTimeout(t);
-    }
-    setShown(false);
-    const t = setTimeout(() => setMounted(false), 450);
-    return () => clearTimeout(t);
-  }, [open]);
-
-  if (!mounted) return null;
-
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(weddingConfig.pix.key);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2200);
-    } catch {
-      setCopied(false);
-    }
-  };
-
-  return (
-    <div
-      className={`fixed inset-0 z-50 grid place-items-center bg-deep/20 px-5 backdrop-blur-[2px] transition-opacity duration-500 ${shown ? "opacity-100" : "opacity-0"}`}
-      onClick={onClose}
-    >
-      <div
-        onClick={(e) => e.stopPropagation()}
-        className={`relative w-full max-w-sm border border-serenity/50 bg-ivory px-7 py-12 text-center shadow-[0_30px_60px_-30px_rgba(39,68,92,0.35)] transition-all duration-500 ${shown ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0"}`}
-      >
-        <button
-          onClick={onClose}
-          aria-label="Fechar"
-          className="absolute top-4 right-4 text-steel transition-colors hover:text-deep"
-        >
-          <X className="h-4 w-4" />
-        </button>
-
-        <Label>Presente via Pix</Label>
-        <Rule className="my-7" />
-
-        <p className="font-serif text-[0.62rem] tracking-[0.3em] text-steel uppercase">
-          Nome do recebedor
-        </p>
-        <p className="mt-2 font-serif text-lg text-deep">{weddingConfig.pix.receiverName}</p>
-
-        <p className="mt-7 font-serif text-[0.62rem] tracking-[0.3em] text-steel uppercase">
-          Chave Pix
-        </p>
-        <p className="mt-2 font-serif text-base break-all text-deep">{weddingConfig.pix.key}</p>
-
-        {weddingConfig.pix.qrCode ? (
-          <img
-            src={weddingConfig.pix.qrCode}
-            alt="QR Code Pix"
-            loading="lazy"
-            className="mx-auto mt-7 w-40"
-          />
-        ) : null}
-
-        <button
-          onClick={copy}
-          className="mt-9 inline-flex min-h-11 w-full items-center justify-center border border-serenity px-6 font-serif text-[0.7rem] tracking-[0.3em] text-deep uppercase transition-all duration-500 hover:border-deep hover:bg-mist/60"
-        >
-          Copiar chave Pix
-        </button>
-
-        <p
-          className={`mt-4 font-serif text-xs tracking-[0.2em] text-steel transition-opacity duration-500 ${copied ? "opacity-100" : "opacity-0"}`}
-        >
-          Chave Pix copiada!
-        </p>
-      </div>
-    </div>
-  );
-}
-
 /* ----------------------------- page ------------------------------- */
 
 function Invite() {
-  const [pixOpen, setPixOpen] = useState(false);
   const [offset, setOffset] = useState(0);
 
   useEffect(() => {
@@ -347,17 +286,22 @@ function Invite() {
         <Reveal className="relative" delay={100}>
           <Monogram className="w-[80px] sm:w-[90px]" />
         </Reveal>
+
         <Reveal delay={600} className="relative mt-8 px-4">
-          <p className="font-serif text-[1rem] leading-relaxed italic text-steel sm:text-[1.3rem]">
+          <p className="font-serif text-[1rem] leading-relaxed text-steel italic sm:text-[1.3rem]">
             De mãos dadas, escolhemos o para sempre
           </p>
           <br />
           <br />
-          <Label className="text-[1.2rem] tracking-[0.20rem] sm:text-[1rem]"> 
-          Com a benção de Deus e de seus pais </Label>
+          <Label className="text-[1.2rem] tracking-[0.20rem] sm:text-[1rem]">
+            Com a bênção de Deus e de seus pais
+          </Label>
         </Reveal>
 
-      <Reveal delay={650} className="relative mt-6 flex w-full max-w-md justify-between gap-6 px-6 text-center">
+        <Reveal
+          delay={650}
+          className="relative mt-6 flex w-full max-w-md justify-between gap-6 px-6 text-center"
+        >
           <div className="flex-1">
             <p className="font-serif text-[0.8rem] leading-relaxed text-steel sm:text-[1rem]">
               {weddingConfig.parents.bride[0]}
@@ -379,7 +323,7 @@ function Invite() {
         </Reveal>
 
         <Reveal delay={700} className="relative mt-10">
-          <h1 className="font-script mx-auto  text-[2.4rem] leading-[1.18] text-deep sm:text-[3.6rem]">
+          <h1 className="font-script mx-auto text-[2.4rem] leading-[1.18] text-deep sm:text-[3.6rem]">
             {weddingConfig.bride}
             <span className="mx-3 font-serif text-2xl font-light text-steel italic sm:text-3xl">
               &
@@ -416,13 +360,19 @@ function Invite() {
               <p className="mt-4 text-[1.5rem]">Sábado</p>
             </div>
             <div className="flex flex-col items-center text-[1.5rem]">
-              <span className="...">Setembro</span>
-              <span className="my-1 text-5xl leading-none font-light text-deep sm:text-8xl" style={{ fontFamily: "'Playfair Display', serif" }}>11</span>
-              <span className="...">2027</span>
+              <span className="text-[1.1rem] tracking-[0.25em] text-steel uppercase sm:text-[1.3rem]">
+                Setembro
+              </span>
+              <span className="my-1 font-serif text-5xl leading-none font-light text-deep sm:text-8xl">
+                11
+              </span>
+              <span className="text-[1.1rem] tracking-[0.25em] text-steel uppercase sm:text-[1.3rem]">
+                2027
+              </span>
             </div>
             <div className="flex-1">
               <div className="hairline" />
-              <p className="mt-4 text-[1.5rem]">Às 18h</p>
+              <p className="mt-4 text-[1.5rem]">Às {formatTime(weddingConfig.ceremonyTime)}</p>
             </div>
           </div>
         </Reveal>
@@ -476,14 +426,13 @@ function Invite() {
           <Place
             label="Onde vamos celebrar"
             name={weddingConfig.church.name}
-            time="18h30"
+            time={formatTime(weddingConfig.church.time)}
             address={weddingConfig.church.address}
             mapsLink={weddingConfig.church.mapsLink}
           />
           <Place
             label="E depois, vamos festejar"
             name={weddingConfig.reception.name}
-            time="21h"
             address={weddingConfig.reception.address}
             mapsLink={weddingConfig.reception.mapsLink}
           />
@@ -503,24 +452,17 @@ function Invite() {
           </p>
         </Reveal>
 
-        <div className="mx-auto mt-20 grid max-w-5xl gap-8 md:grid-cols-3">
-          {[
-            { label: "Lista de Presentes", title: "Casar", href: weddingConfig.gifts.havan },
-            {
-              label: "Lista de Presentes",
-              title: "Havan",
-              href: weddingConfig.gifts.magazineLuiza,
-            },
-          ].map((card) => (
-            <Reveal key={card.title}>
+        <div className="mx-auto mt-20 grid max-w-3xl gap-8 md:grid-cols-2">
+          {weddingConfig.gifts.map((gift) => (
+            <Reveal key={gift.title}>
               <article className="flex h-full flex-col items-center border border-serenity/50 bg-ivory px-8 py-14 text-center">
                 <Gift className="h-5 w-5 text-serenity" strokeWidth={1} />
                 <p className="mt-8 text-[1rem] tracking-[0.3em] text-steel uppercase">
-                  {card.label}
+                  Lista de Presentes
                 </p>
-                <h3 className="mt-3 text-2xl font-light text-deep">{card.title}</h3>
+                <h3 className="mt-3 text-2xl font-light text-deep">{gift.title}</h3>
                 <a
-                  href={card.href}
+                  href={gift.href}
                   target="_blank"
                   rel="noreferrer"
                   className="mt-12 inline-flex min-h-11 items-center justify-center border border-serenity px-8 text-[0.7rem] tracking-[0.3em] text-deep uppercase transition-all duration-500 hover:border-deep hover:bg-mist/60"
@@ -530,17 +472,6 @@ function Invite() {
               </article>
             </Reveal>
           ))}
-
-          <Reveal>
-            <article className="flex h-full flex-col items-center border border-serenity/50 bg-ivory px-8 py-14 text-center">
-              <Gift className="h-5 w-5 text-serenity" strokeWidth={1} />
-              <p className="mt-8 text-[1rem] tracking-[0.3em] text-steel uppercase">Presente</p>
-              <h3 className="mt-3 text-2xl font-light text-deep">via Pix</h3>
-              <p className="mt-5 max-w-[15rem] text-sm leading-relaxed text-steel">
-                Se preferir, você também pode nos presentear através do Pix.
-              </p>
-            </article>
-          </Reveal>
         </div>
       </section>
 
@@ -552,7 +483,7 @@ function Invite() {
             <span className="mx-3 font-serif text-2xl font-light text-steel italic">&</span>
             {weddingConfig.groom}
           </p>
-          <p className="mt-6 text-[1.2rem] tracking-[0.45em] text-steel">11.09.2027</p>
+          <p className="mt-6 text-[1.2rem] tracking-[0.45em] text-steel">{dateLabel}</p>
           <Rule className="my-14" />
           <Monogram className="w-[80px] sm:w-[90px]" />
           <p className="mx-auto mt-14 max-w-xs text-[1rem] leading-relaxed font-light text-steel italic">
@@ -560,8 +491,6 @@ function Invite() {
           </p>
         </Reveal>
       </footer>
-
-      <PixModal open={pixOpen} onClose={() => setPixOpen(false)} />
     </main>
   );
 }
